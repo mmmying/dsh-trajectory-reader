@@ -459,9 +459,14 @@ window.__ModuleLoader__.load({
     const TRANSLATE_CHUNK_CHARS = 1600
     const TRANSLATE_CONCURRENCY = 2
     const TRANSLATE_TIMEOUT_MS = 15000
+    const TRANSLATION_STORAGE_KEY = 'dsh-trajectory-reader.translations.v1'
+    const TRANSLATION_STORAGE_LIMIT = 600
+    const TRANSLATION_STORAGE_CHARS = 600000
     const translationCache = new Map()
+    const translationStore = loadTranslationStore()
     const translationQueue = []
     let translationActive = 0
+    let translationSaveTimer = null
 
     /** True when a string is mostly Latin prose, so machine translation makes sense. */
     function needsTranslation(text) {
@@ -570,12 +575,22 @@ window.__ModuleLoader__.load({
     function requestTranslation(text) {
       let record = translationCache.get(text)
       if (record !== undefined) return record
+      const stored = translationStore.get(translationStorageKey(text))
+      if (typeof stored === 'string' && stored !== '') {
+        record = { status: 'ok', value: stored, promise: Promise.resolve(stored) }
+        translationCache.set(text, record)
+        return record
+      }
       record = { status: 'pending', value: undefined, promise: undefined }
       translationCache.set(text, record)
       record.promise = translateProse(text).then(
         (value) => {
           record.status = 'ok'
           record.value = value
+          if (typeof value === 'string' && value !== '') {
+            translationStore.set(translationStorageKey(text), value)
+            scheduleTranslationSave()
+          }
           return value
         },
         (error) => {
@@ -585,6 +600,70 @@ window.__ModuleLoader__.load({
       )
       record.promise.catch(() => {})
       return record
+    }
+
+    /** Load completed translations persisted by an earlier page or plugin reload. */
+    function loadTranslationStore() {
+      const map = new Map()
+      try {
+        if (typeof localStorage === 'undefined') return map
+        const raw = localStorage.getItem(TRANSLATION_STORAGE_KEY)
+        if (raw === null || raw === '') return map
+        const data = JSON.parse(raw)
+        const entries = data !== null && typeof data === 'object' ? data.entries : undefined
+        if (entries === null || typeof entries !== 'object') return map
+        for (const key of Object.keys(entries)) {
+          const value = entries[key]
+          if (typeof value === 'string' && value !== '') map.set(key, value)
+        }
+      } catch {
+        // Private mode or corrupt storage: keep the in-memory cache only.
+      }
+      return map
+    }
+
+    function translationStorageKey(text) {
+      let first = 0x811c9dc5
+      let second = 0x9e3779b9
+      for (let index = 0; index < text.length; index += 1) {
+        const code = text.charCodeAt(index)
+        first = Math.imul(first ^ code, 0x01000193)
+        second = Math.imul(second ^ (code + index), 0x85ebca6b)
+      }
+      return (first >>> 0).toString(16).padStart(8, '0') + (second >>> 0).toString(16).padStart(8, '0')
+    }
+
+    function scheduleTranslationSave() {
+      if (typeof localStorage === 'undefined' || translationSaveTimer !== null) return
+      translationSaveTimer = setTimeout(() => {
+        translationSaveTimer = null
+        persistTranslationStore()
+      }, 400)
+    }
+
+    function persistTranslationStore() {
+      try {
+        if (typeof localStorage === 'undefined') return
+        const keys = Array.from(translationStore.keys())
+        const entries = {}
+        let count = 0
+        let chars = 0
+        for (let index = keys.length - 1; index >= 0 && count < TRANSLATION_STORAGE_LIMIT; index -= 1) {
+          const key = keys[index]
+          const value = translationStore.get(key)
+          if (typeof value !== 'string' || value === '') continue
+          if (chars + value.length > TRANSLATION_STORAGE_CHARS) {
+            translationStore.delete(key)
+            continue
+          }
+          entries[key] = value
+          chars += value.length
+          count += 1
+        }
+        localStorage.setItem(TRANSLATION_STORAGE_KEY, JSON.stringify({ v: 1, entries }))
+      } catch {
+        // Quota exceeded or storage unavailable; the in-memory cache still works.
+      }
     }
 
     /** Subscribe a component to one text's machine translation; disabled means idle. */

@@ -37,7 +37,7 @@ git clone https://github.com/mmmying/dsh-trajectory-reader.git
 - 翻译走浏览器直连 Bing 的免费匿名接口（`edge.microsoft.com`），**不消耗 DeepSeek token，也不会调用模型**。
 - 只发送英文说明类文字；**围栏代码块不会发送**。工具参数、命令、路径、JSON、结果不翻译。
 - 网络不可用或 Bing 限流时，翻译失败会回退显示原文，不影响主对话。
-- 译文有内存缓存，同一条不会重复请求；长文本按 1600 字分块、最多 2 个并发。
+- 译文会持久缓存到本机 `localStorage`，重新进入视图或刷新页面都直接复用，同一条不会重复请求；长文本按 1600 字分块、最多 2 个并发。
 
 ## 兼容性
 

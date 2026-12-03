@@ -1,11 +1,17 @@
 {
-  "name": "@local/dsh-trajectory-reader",
+  "name": "dsh-trajectory-reader",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "Adds an 'Explain' conversation View beside Chat and Trajectory: a compact Chinese row per step, clickable details, and Bing machine translation for English prose (code and commands stay untouched).",
   "license": "MIT",
   "author": "mmmying",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "trajectory",
+    "translation"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mmmying/dsh-trajectory-reader.git"
@@ -13,6 +19,9 @@
   "homepage": "https://github.com/mmmying/dsh-trajectory-reader",
   "bugs": {
     "url": "https://github.com/mmmying/dsh-trajectory-reader/issues"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.3 <0.3.0"
   },
   "exports": {
     ".": "./index.js",
@@ -25,7 +34,9 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg"
+    "icon.svg",
+    "README.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {

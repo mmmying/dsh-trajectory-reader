@@ -23,7 +23,7 @@ git clone https://github.com/mmmying/dsh-trajectory-reader.git
 
 然后用 DSH 的 Plugin Manager 把这个目录作为 bundle 安装（`install_bundle`，target 指向克隆下来的绝对路径）。安装后重启/刷新 Web UI，在会话头部就能看到「轨迹解读」页签。
 
-包名为 `@local/dsh-trajectory-reader`，仓库名为 `dsh-trajectory-reader`。
+包名为 `dsh-trajectory-reader`，仓库名相同。
 
 ## 使用
 

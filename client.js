@@ -8,7 +8,7 @@
  * tool arguments, commands, and results are never translated.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-trajectory-reader',
+  id: 'dsh-trajectory-reader',
   factory(require) {
     const React = require('react')
     const h = React.createElement

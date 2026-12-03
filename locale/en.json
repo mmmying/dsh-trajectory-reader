@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Trajectory, explained",
+    "description": "Adds an Explain tab beside Chat and Trajectory: one compact row per step, clickable details, and Bing machine translation for English prose; code and commands stay untouched."
+  }
+}

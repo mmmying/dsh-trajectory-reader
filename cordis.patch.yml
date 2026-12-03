@@ -1,0 +1,3 @@
+- insert:
+    - id: trajectory-reader
+      name: '@local/dsh-trajectory-reader'
